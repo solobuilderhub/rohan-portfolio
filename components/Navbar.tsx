@@ -13,38 +13,35 @@ export default function Navbar() {
   const [servicesOpen, setServicesOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-gray-200 shadow-sm">
+    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-cream-muted shadow-none">
       <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2">
-            <span className="text-xl font-bold text-slate-900">Rohan Ahmed</span>
-            <span className="hidden sm:inline text-sm text-blue-600 font-medium border-l border-gray-300 pl-2">
+          <Link href="/" className="flex items-center gap-2.5">
+            <span className="font-display font-semibold text-ink text-xl tracking-tight">Rohan Ahmed</span>
+            <span className="hidden sm:inline text-ink-tertiary border-l border-cream-muted pl-2.5" style={{ fontSize: 'var(--text-sm)' }}>
               Fractional PM
             </span>
           </Link>
 
           {/* Desktop nav */}
           <div className="hidden md:flex items-center gap-6">
-            <Link href="/" className="text-sm font-medium text-gray-700 hover:text-blue-600 transition-colors">
-              Home
-            </Link>
-
             {/* Services dropdown */}
             <div className="relative group">
               <button
-                className="flex items-center gap-1 text-sm font-medium text-gray-700 hover:text-blue-600 transition-colors"
+                className="flex items-center gap-1 text-ink-secondary hover:text-ink transition-colors"
+                style={{ fontSize: 'var(--text-sm)', fontWeight: 500 }}
                 onMouseEnter={() => setServicesOpen(true)}
                 onMouseLeave={() => setServicesOpen(false)}
               >
                 Services
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg className="w-3.5 h-3.5 text-ink-tertiary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                 </svg>
               </button>
               {servicesOpen && (
                 <div
-                  className="absolute top-full left-0 mt-1 w-64 bg-white rounded-lg shadow-lg border border-gray-100 py-1"
+                  className="absolute top-full left-0 mt-1.5 w-64 bg-white rounded-lg shadow-md border border-cream-muted py-1.5"
                   onMouseEnter={() => setServicesOpen(true)}
                   onMouseLeave={() => setServicesOpen(false)}
                 >
@@ -52,7 +49,8 @@ export default function Navbar() {
                     <Link
                       key={s.href}
                       href={s.href}
-                      className="block px-4 py-2.5 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                      className="block px-4 py-2.5 text-ink-secondary hover:bg-accent-light hover:text-accent transition-colors"
+                      style={{ fontSize: 'var(--text-sm)' }}
                       onClick={() => setServicesOpen(false)}
                     >
                       {s.label}
@@ -62,18 +60,19 @@ export default function Navbar() {
               )}
             </div>
 
-            <Link href="/case-study" className="text-sm font-medium text-gray-700 hover:text-blue-600 transition-colors">
+            <Link href="/case-study" className="text-ink-secondary hover:text-ink transition-colors" style={{ fontSize: 'var(--text-sm)', fontWeight: 500 }}>
               Case Studies
             </Link>
-            <Link href="/blog" className="text-sm font-medium text-gray-700 hover:text-blue-600 transition-colors">
+            <Link href="/blog" className="text-ink-secondary hover:text-ink transition-colors" style={{ fontSize: 'var(--text-sm)', fontWeight: 500 }}>
               Blog
             </Link>
-            <Link href="/about-us" className="text-sm font-medium text-gray-700 hover:text-blue-600 transition-colors">
+            <Link href="/about-us" className="text-ink-secondary hover:text-ink transition-colors" style={{ fontSize: 'var(--text-sm)', fontWeight: 500 }}>
               About
             </Link>
             <Link
               href="/contact-us"
-              className="text-sm font-medium bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
+              className="bg-accent hover:bg-accent-hover text-white font-semibold px-4 py-2 rounded-lg transition-colors"
+              style={{ fontSize: 'var(--text-sm)' }}
             >
               Contact Us
             </Link>
@@ -81,11 +80,11 @@ export default function Navbar() {
 
           {/* Mobile hamburger */}
           <button
-            className="md:hidden p-2 rounded-lg text-gray-700 hover:bg-gray-100"
+            className="md:hidden p-2 rounded-lg text-ink-secondary hover:bg-cream-subtle"
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label="Toggle menu"
           >
-            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               {mobileOpen ? (
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               ) : (
@@ -97,33 +96,31 @@ export default function Navbar() {
 
         {/* Mobile menu */}
         {mobileOpen && (
-          <div className="md:hidden border-t border-gray-100 py-3 space-y-1">
-            <Link href="/" className="block px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 rounded-lg" onClick={() => setMobileOpen(false)}>
-              Home
-            </Link>
+          <div className="md:hidden border-t border-cream-muted py-3 space-y-1">
             <div className="px-3 py-2">
-              <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Services</p>
+              <p className="font-semibold text-ink-tertiary uppercase tracking-widest mb-1" style={{ fontSize: 'var(--text-xs)' }}>Services</p>
               {services.map((s) => (
                 <Link
                   key={s.href}
                   href={s.href}
-                  className="block py-1.5 text-sm text-gray-700 hover:text-blue-600"
+                  className="block py-1.5 text-ink-secondary hover:text-accent"
+                  style={{ fontSize: 'var(--text-sm)' }}
                   onClick={() => setMobileOpen(false)}
                 >
                   {s.label}
                 </Link>
               ))}
             </div>
-            <Link href="/case-study" className="block px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 rounded-lg" onClick={() => setMobileOpen(false)}>
+            <Link href="/case-study" className="block px-3 py-2 text-ink-secondary hover:bg-cream-subtle rounded-lg" style={{ fontSize: 'var(--text-sm)' }} onClick={() => setMobileOpen(false)}>
               Case Studies
             </Link>
-            <Link href="/blog" className="block px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 rounded-lg" onClick={() => setMobileOpen(false)}>
+            <Link href="/blog" className="block px-3 py-2 text-ink-secondary hover:bg-cream-subtle rounded-lg" style={{ fontSize: 'var(--text-sm)' }} onClick={() => setMobileOpen(false)}>
               Blog
             </Link>
-            <Link href="/about-us" className="block px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 rounded-lg" onClick={() => setMobileOpen(false)}>
+            <Link href="/about-us" className="block px-3 py-2 text-ink-secondary hover:bg-cream-subtle rounded-lg" style={{ fontSize: 'var(--text-sm)' }} onClick={() => setMobileOpen(false)}>
               About
             </Link>
-            <Link href="/contact-us" className="block px-3 py-2 text-sm font-medium bg-blue-600 text-white rounded-lg" onClick={() => setMobileOpen(false)}>
+            <Link href="/contact-us" className="block px-3 py-2 font-semibold bg-accent hover:bg-accent-hover text-white rounded-lg" style={{ fontSize: 'var(--text-sm)' }} onClick={() => setMobileOpen(false)}>
               Contact Us
             </Link>
           </div>
