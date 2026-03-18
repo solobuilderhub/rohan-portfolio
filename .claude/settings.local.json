@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl -s \"https://kmrohanahmed.com/wp-json/wp/v2/pages?parent=12413&per_page=3&status=publish\")",
+      "Bash(node -e \"const d=require\\(''''fs''''\\).readFileSync\\(''''/dev/stdin'''',''''utf8''''\\);try{const p=JSON.parse\\(d\\);p.forEach\\(x=>console.log\\(x.slug,x.title?.rendered\\)\\)}catch\\(e\\){console.log\\(e.message\\)}\")",
+      "Bash(curl -s \"https://kmrohanahmed.com/wp-json/wp/v2/pages?parent=12413&per_page=3&status=publish\" -o tmp_cases.json)",
+      "Bash(node -e \"const p=require\\(''./tmp_cases.json''\\);p.forEach\\(x=>console.log\\(x.slug\\)\\)\")",
+      "Bash(node -e \":*)"
+    ]
+  }
+}

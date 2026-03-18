@@ -7,6 +7,8 @@ import {
   getCaseStudyBySlug,
   getMediaById,
   parseFeaturedImageFromContent,
+  parseElementorHero,
+  extractElementorContent,
   stripHtml,
   formatDate,
 } from '@/lib/wordpress';
@@ -28,7 +30,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!page) return { title: 'Case Study Not Found' };
 
   const title = page.yoast_head_json?.title || `${stripHtml(page.title.rendered)} | Rohan Ahmed`;
-  const description = page.yoast_head_json?.description || stripHtml(page.excerpt.rendered).slice(0, 160);
+  const hero = parseElementorHero(page.content.rendered);
+  const description = page.yoast_head_json?.description || hero.description.slice(0, 160);
   const ogImage = page.yoast_head_json?.og_image?.[0]?.url;
 
   return {
@@ -42,7 +45,6 @@ export default async function CaseStudyDetailPage({ params }: Props) {
   const page = await getCaseStudyBySlug(params.slug);
   if (!page) notFound();
 
-  // Get featured image
   let image: string | null = null;
   if (page.featured_media && page.featured_media > 0) {
     const media = await getMediaById(page.featured_media);
@@ -53,74 +55,134 @@ export default async function CaseStudyDetailPage({ params }: Props) {
   }
 
   const title = stripHtml(page.title.rendered);
-  const excerpt = stripHtml(page.excerpt.rendered);
+  const hero = parseElementorHero(page.content.rendered);
+  const contentHtml = extractElementorContent(page.content.rendered);
+  const date = formatDate(page.date);
 
   return (
     <article>
       {/* Hero */}
-      <div className="bg-gradient-to-br from-slate-900 to-slate-800 text-white py-16">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="bg-cream border-b border-cream-muted">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16">
+          {/* Back nav */}
           <Link
             href="/case-study"
-            className="inline-flex items-center gap-1.5 text-blue-400 text-sm hover:text-blue-300 mb-6 transition-colors"
+            className="inline-flex items-center gap-1.5 text-ink-tertiary hover:text-ink-secondary mb-12 transition-colors"
+            style={{ fontSize: 'var(--text-sm)' }}
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
             </svg>
-            Back to Case Studies
+            Case Studies
           </Link>
-          <time className="text-blue-400 text-sm">{formatDate(page.date)}</time>
-          <h1 className="text-3xl sm:text-4xl font-bold mt-2 mb-4 leading-tight">{title}</h1>
-          {excerpt && <p className="text-slate-300 text-lg">{excerpt}</p>}
+
+          {/* Eyebrow */}
+          <div className="flex items-center gap-3 mb-6">
+            <span
+              className="font-semibold tracking-[0.15em] uppercase text-accent"
+              style={{ fontSize: 'var(--text-xs)' }}
+            >
+              Case Study
+            </span>
+            <span className="w-1 h-1 rounded-full bg-ink-tertiary" />
+            <time className="text-ink-tertiary" style={{ fontSize: 'var(--text-xs)' }}>
+              {date}
+            </time>
+          </div>
+
+          {/* Title */}
+          <h1
+            className="font-display font-semibold text-ink leading-[1.06] tracking-tight mb-6"
+            style={{ fontSize: 'var(--text-3xl)', maxWidth: '22ch' }}
+          >
+            {title}
+          </h1>
+
+          {/* Description */}
+          {hero.description && (
+            <p
+              className="text-ink-secondary leading-relaxed mb-8"
+              style={{ fontSize: 'var(--text-lg)', maxWidth: '54ch' }}
+            >
+              {hero.description}
+            </p>
+          )}
+
+          {/* Tags */}
+          {hero.metaTags.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {hero.metaTags.map((tag, i) => (
+                <span
+                  key={i}
+                  className="bg-accent-light text-accent px-3 py-1 font-medium"
+                  style={{ fontSize: 'var(--text-xs)' }}
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Featured image */}
+      {/* Featured image — full-width within reading container */}
       {image && (
-        <div className="bg-gray-100">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-            <div className="relative w-full aspect-video rounded-xl overflow-hidden shadow-lg">
+        <div className="bg-white border-b border-cream-muted">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+            <div className="relative w-full aspect-video overflow-hidden border border-cream-muted">
               <Image
                 src={image}
                 alt={title}
                 fill
                 className="object-cover"
                 priority
-                sizes="(max-width: 1024px) 100vw, 896px"
+                sizes="(max-width: 1024px) 100vw, 960px"
               />
             </div>
           </div>
         </div>
       )}
 
-      {/* Content */}
-      <div className="bg-white py-12">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* Prose content */}
+      <div className="bg-white pb-20 pt-12">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <div
-            className="wp-content"
-            dangerouslySetInnerHTML={{ __html: page.content.rendered }}
+            className="prose prose-headings:font-display prose-headings:font-semibold prose-headings:tracking-tight prose-h2:text-2xl prose-h3:text-xl prose-h4:text-base prose-h5:text-base prose-img:rounded-sm prose-img:border prose-img:border-cream-muted max-w-none [&>*:not(.cs-cards)]:max-w-3xl"
+            dangerouslySetInnerHTML={{ __html: contentHtml }}
           />
         </div>
       </div>
 
-      {/* Back link */}
-      <div className="bg-gray-50 py-10 border-t border-gray-100">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row gap-4 items-center justify-between">
-          <Link
-            href="/case-study"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 hover:text-blue-700"
-          >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-            </svg>
-            All Case Studies
-          </Link>
-          <Link
-            href="/contact-us"
-            className="inline-flex items-center justify-center px-6 py-2.5 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors text-sm"
-          >
-            Work with Rohan
-          </Link>
+      {/* Footer CTA */}
+      <div className="bg-accent-light border-t border-accent-muted py-16">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+            <div>
+              <h3
+                className="font-display font-semibold text-ink leading-tight mb-2"
+                style={{ fontSize: 'var(--text-xl)' }}
+              >
+                Ready to build something great?
+              </h3>
+              <p className="text-ink-secondary" style={{ fontSize: 'var(--text-base)' }}>
+                Let&apos;s talk about how I can help your team ship better products.
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-3 shrink-0">
+              <Link
+                href="/contact-us"
+                className="inline-flex items-center justify-center px-6 py-3 bg-accent hover:bg-accent-hover text-white font-semibold transition-colors"
+              >
+                Work with Rohan
+              </Link>
+              <Link
+                href="/case-study"
+                className="inline-flex items-center justify-center px-6 py-3 border border-accent-muted hover:border-accent text-ink-secondary hover:text-ink font-semibold transition-colors"
+              >
+                All Case Studies
+              </Link>
+            </div>
+          </div>
         </div>
       </div>
     </article>
